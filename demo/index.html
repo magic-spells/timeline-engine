@@ -2048,7 +2048,7 @@ $$(<span class="str">'[data-rate]'</span>).<span class="fn">forEach</span>((btn)
 
        physics-engine is the opposite case, so it *does* get its own script
        tag: animation-engine 0.2.0 stopped bundling the spring, and
-       physics-engine is dependency-free with no singleton or shared state —
+       physics-engine's UMD is self-contained with no singleton or shared state —
        nothing to duplicate, no loop to run twice. It's vendored into
        demo/vendor/ because GitHub Pages serves this folder as static files and
        can't reach node_modules. It publishes the `PhysicsEngine` global, which

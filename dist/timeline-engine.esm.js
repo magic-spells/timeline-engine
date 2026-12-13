@@ -1,7 +1,7 @@
 import e from "@magic-spells/event-emitter";
 import { fillSparseKeyframes as t, rand as n, registerPhysics as r, resolveEasing as i, scene as a, ticker as o, ticker as s } from "@magic-spells/animation-engine";
 import c from "@magic-spells/frame-engine";
-//#region src/clip.js
+// src/clip.js
 function l(e) {
 	if (e == null) return [];
 	if (typeof e == "string") {
@@ -68,8 +68,7 @@ function _(e, t, n) {
 	let i = m(e, t), a = e.duration > 0 ? (n - i) / e.duration : 1;
 	return e.fe.getFrame(e.easing(a));
 }
-//#endregion
-//#region src/timeline.js
+// src/timeline.js
 var v = 1e3, y = "ease";
 function b(e, t, n = {}) {
 	for (let r in n) r in t || (r.startsWith("--") && typeof e.style.removeProperty == "function" ? e.style.removeProperty(r) : e.style[r] = "");
@@ -193,7 +192,7 @@ var x = class t extends e {
 		return this._playing && this._settle(!1), this;
 	}
 	destroy() {
-		return this._destroyed ? this : (this._settle(!1), this.removeAllListeners(), this._destroyed = !0, this);
+		return this._destroyed ||= (this._settle(!1), this.removeAllListeners(), !0), this;
 	}
 	toJSON() {
 		let e = { clips: this._clips.map((e) => {
@@ -272,7 +271,7 @@ var x = class t extends e {
 		let n = t > e, r = this._calls.filter((r) => n ? r.at > e && r.at <= t : r.at < e && r.at >= t);
 		r.sort((e, t) => n ? e.at - t.at : t.at - e.at);
 		let i = n ? 1 : -1;
-		for (let e of r) if (!(e.direction !== void 0 && e.direction !== i) && !(e.once && e.fired)) {
+		for (let e of r) if ((e.direction === void 0 || e.direction === i) && !(e.once && e.fired)) {
 			e.fired = !0;
 			try {
 				e.fn(i);
@@ -292,14 +291,8 @@ var x = class t extends e {
 		}
 		let o = r ? Math.max(1, Math.ceil(-i / t)) : Math.floor(i / t), s = r ? i + o * t : i - o * t;
 		this._iteration += o;
-		let c = this._loop === !0 ? Infinity : typeof this._loop == "number" ? this._loop : 1;
-		if (this._seek(a, !1, !1), this._playing) {
-			if (this._iteration >= c) {
-				this._settle(!0);
-				return;
-			}
-			this._seek(r ? t : 0, !0, !1), this._playing && this._seek(s, !1, !1);
-		}
+		let c = this._loop === !0 ? 1e400 : typeof this._loop == "number" ? this._loop : 1;
+		this._seek(a, !1, !1), this._playing && (this._iteration >= c ? this._settle(!0) : (this._seek(r ? t : 0, !0, !1), this._playing && this._seek(s, !1, !1)));
 	}
 	_settle(e) {
 		this._onTick &&= (s.unsubscribe(this._onTick), null), this._playing = !1;
@@ -454,26 +447,14 @@ var N = class {
 	_schedule() {
 		if (this._destroyed) return;
 		let e = this._computeProgress();
-		if (!(e === this._progress && P(e) === this._zone && (e === 0 || e === 1))) {
-			if (!k()) {
-				this._apply(!1);
-				return;
-			}
-			this._rafId === null && (this._rafId = requestAnimationFrame(() => {
-				this._rafId = null, this._destroyed || this._apply(!1);
-			}));
-		}
+		(e !== this._progress || P(e) !== this._zone || e !== 0 && e !== 1) && (k() ? this._rafId === null && (this._rafId = requestAnimationFrame(() => {
+			this._rafId = null, this._destroyed || this._apply(!1);
+		})) : this._apply(!1));
 	}
 	_scheduleRefresh() {
-		if (!this._destroyed) {
-			if (!k()) {
-				this.refresh();
-				return;
-			}
-			this._resizeRafId === null && (this._resizeRafId = requestAnimationFrame(() => {
-				this._resizeRafId = null, this._destroyed || this.refresh();
-			}));
-		}
+		this._destroyed || (k() ? this._resizeRafId === null && (this._resizeRafId = requestAnimationFrame(() => {
+			this._resizeRafId = null, this._destroyed || this.refresh();
+		})) : this.refresh());
 	}
 	_apply(e) {
 		let t = this._computeProgress(), n = t !== this._progress;
@@ -489,9 +470,7 @@ var N = class {
 				return;
 			}
 			Math.abs(this._target - this._current) > T && this._startSmoothing();
-			return;
-		}
-		(n || e) && (this._current = t, this._seek(t));
+		} else (n || e) && (this._current = t, this._seek(t));
 	}
 	_fireZone(e, t) {
 		let n = this._options;
@@ -503,9 +482,7 @@ var N = class {
 			if (typeof n.seek == "function") {
 				let r = typeof n.duration == "number" ? n.duration : 0;
 				n.seek(e * r, { silent: t || this._silent });
-				return;
-			}
-			typeof n.progress == "function" && n.progress(e);
+			} else typeof n.progress == "function" && n.progress(e);
 		}
 	}
 	_startSmoothing() {
@@ -545,8 +522,7 @@ function P(e) {
 function F(e) {
 	return e == null ? null : typeof e == "string" ? typeof document < "u" && document.querySelector ? document.querySelector(e) : null : e;
 }
-//#endregion
-//#region src/view-trigger.js
+// src/view-trigger.js
 function I(e, t = {}) {
 	let { enter: n, leave: r, once: i = !1, threshold: a = 0, rootMargin: o = "0px" } = t, s = globalThis.IntersectionObserver;
 	if (typeof s != "function") throw Error("viewTrigger: IntersectionObserver is not available in this environment.");
@@ -554,10 +530,12 @@ function I(e, t = {}) {
 		for (let t of e) {
 			if (p) return;
 			let e = t.target;
-			if (!d.has(e)) if (t.isIntersecting === void 0 ? t.intersectionRatio > 0 : t.isIntersecting) {
-				if (u.has(e)) continue;
-				u.add(e), typeof n == "function" && n(e), i && (d.add(e), m.unobserve(e), --f, f <= 0 && h());
-			} else u.has(e) && (u.delete(e), typeof r == "function" && r(e));
+			if (!d.has(e)) {
+				if (t.isIntersecting === void 0 ? t.intersectionRatio > 0 : t.isIntersecting) {
+					if (u.has(e)) continue;
+					u.add(e), typeof n == "function" && n(e), i && (d.add(e), m.unobserve(e), --f, f <= 0 && h());
+				} else u.has(e) && (u.delete(e), typeof r == "function" && r(e));
+			}
 		}
 	}, {
 		threshold: a,
@@ -569,8 +547,7 @@ function I(e, t = {}) {
 	}
 	return { destroy: h };
 }
-//#endregion
-//#region src/timeline-engine.js
+// src/timeline-engine.js
 function L(e) {
 	return new x(e);
 }
@@ -580,5 +557,4 @@ function R(e) {
 function z(e, t) {
 	return new N(e, t);
 }
-//#endregion
 export { N as ScrollDriver, x as Timeline, R as fromJSON, n as rand, r as registerPhysics, a as scene, z as scrollDriver, o as ticker, L as timeline, I as viewTrigger };

@@ -36,12 +36,12 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@magic-spells/animation-engine": "^0.2.1",
+    "@magic-spells/animation-engine": "^0.2.2",
     "@magic-spells/event-emitter": "^0.1.0",
     "@magic-spells/frame-engine": "^1.0.1"
   },
   "devDependencies": {
-    "@magic-spells/physics-engine": "^1.0.0",
-    "vite": "^8.1.4"
+    "@magic-spells/physics-engine": "^2.0.0",
+    "vite": "^8.4.2"
   }
 }
